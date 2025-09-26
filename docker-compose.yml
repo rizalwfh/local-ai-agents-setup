@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # PostgreSQL with pgvector extension
   postgres:
@@ -14,7 +12,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./configs/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
-      - "5432:5432"
+      - "5433:5432"
     networks:
       - ai-agents-network
     healthcheck:
@@ -34,7 +32,7 @@ services:
       - redis_data:/data
       - ./configs/redis/redis.conf:/usr/local/etc/redis/redis.conf
     ports:
-      - "6379:6379"
+      - "6380:6379"
     networks:
       - ai-agents-network
     healthcheck:
@@ -67,10 +65,11 @@ services:
       - ai-agents-network
     command: ["--config", "/app/config.yaml", "--port", "4000", "--num_workers", "4"]
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 http://localhost:4000/health/liveliness || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 40s
     restart: unless-stopped
 
   # Flowise for AI Agent Building
@@ -289,4 +288,4 @@ networks:
     ipam:
       driver: default
       config:
-        - subnet: 172.20.0.0/16
+        - subnet: 172.21.0.0/16
