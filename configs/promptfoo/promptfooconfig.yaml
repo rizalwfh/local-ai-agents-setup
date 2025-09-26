@@ -1,5 +1,6 @@
 # Promptfoo Configuration for AI Agents Platform
-# This configuration tests local LLMs through the LiteLLM gateway
+# This configuration tests models through the LiteLLM gateway
+# Configure your models first through the LiteLLM dashboard at http://litellm:4000
 
 description: "AI Agents Platform - LLM Testing and Evaluation"
 
@@ -12,28 +13,15 @@ prompts:
     Please provide a detailed and accurate response to: {{prompt}}
 
 # Define providers (models to test)
+# Add your configured models here after setting them up in LiteLLM dashboard
 providers:
-  # Local models via LiteLLM gateway
-  - id: openai:llama-3-8b-instruct
+  # Example model configuration - replace with your actual model names
+  - id: openai:your-model-name
     config:
       apiBaseUrl: http://litellm:4000/v1
       apiKey: sk-litellm-master-key-2024
       temperature: 0.7
       max_tokens: 1000
-
-  - id: openai:mistral-7b-instruct
-    config:
-      apiBaseUrl: http://litellm:4000/v1
-      apiKey: sk-litellm-master-key-2024
-      temperature: 0.7
-      max_tokens: 1000
-
-  - id: openai:code-llama-13b
-    config:
-      apiBaseUrl: http://litellm:4000/v1
-      apiKey: sk-litellm-master-key-2024
-      temperature: 0.3
-      max_tokens: 2000
 
 # Default tests that apply to all prompts
 defaultTest:

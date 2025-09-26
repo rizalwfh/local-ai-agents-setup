@@ -135,7 +135,7 @@ show_urls() {
     echo "  └─ LiteLLM Master Key: sk-litellm-master-key-2024"
     echo ""
     echo "📚 Next Steps:"
-    echo "  1. Configure your local llama.cpp servers in .env file"
+    echo "  1. Configure models in LiteLLM dashboard at http://localhost:4000"
     echo "  2. Test LLM connectivity via LiteLLM gateway"
     echo "  3. Build your first AI agent in Flowise"
     echo "  4. Set up monitoring in Grafana"

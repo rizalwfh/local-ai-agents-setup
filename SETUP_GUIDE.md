@@ -116,11 +116,6 @@ nano .env  # or use your preferred editor
 **Important Environment Variables to Configure:**
 
 ```bash
-# Update these with your local llama.cpp servers
-LLAMA_CPP_SERVER_1=http://host.docker.internal:8080/v1
-LLAMA_CPP_SERVER_2=http://host.docker.internal:8081/v1
-LLAMA_CPP_SERVER_3=http://host.docker.internal:8082/v1
-
 # Change default passwords for security
 POSTGRES_PASSWORD=your-secure-database-password
 REDIS_PASSWORD=your-secure-redis-password
@@ -132,102 +127,7 @@ GRAFANA_ADMIN_PASSWORD=your-grafana-password
 MINIO_ROOT_PASSWORD=your-minio-password
 ```
 
-### 3. Prepare Local LLM Servers
-
-Before starting the platform, you need llama.cpp servers running locally.
-
-#### Download llama.cpp
-
-```bash
-# Clone llama.cpp repository
-git clone https://github.com/ggerganov/llama.cpp.git
-cd llama.cpp
-
-# Build llama.cpp
-make server
-
-# Or build with CUDA support (if you have NVIDIA GPU)
-make server LLAMA_CUDA=1
-```
-
-#### Download Models
-
-```bash
-# Create models directory
-mkdir -p models/
-
-# Download example models (choose based on your hardware)
-# Example: Llama 3.2 3B Instruct (smaller model)
-wget https://huggingface.co/microsoft/Phi-3-mini-4k-instruct-gguf/resolve/main/Phi-3-mini-4k-instruct-q4.gguf -O models/phi-3-mini.gguf
-
-# For larger models, use huggingface-hub
-pip install huggingface-hub
-huggingface-cli download microsoft/Phi-3-mini-4k-instruct-gguf Phi-3-mini-4k-instruct-q4.gguf --local-dir models/
-```
-
-#### Start LLM Servers
-
-```bash
-# Terminal 1: Start first model server
-./llama-cpp-server -m models/phi-3-mini.gguf -c 4096 --host 0.0.0.0 --port 8080
-
-# Terminal 2: Start second model server (if you have multiple models)
-./llama-cpp-server -m models/another-model.gguf -c 4096 --host 0.0.0.0 --port 8081
-
-# Terminal 3: Start third model server (optional)
-./llama-cpp-server -m models/code-model.gguf -c 4096 --host 0.0.0.0 --port 8082
-```
-
-**Test LLM Server Connectivity:**
-```bash
-# Test if server is running
-curl http://localhost:8080/v1/models
-
-# Test completion
-curl -X POST http://localhost:8080/v1/chat/completions \
-  -H "Content-Type: application/json" \
-  -d '{
-    "messages": [{"role": "user", "content": "Hello!"}],
-    "temperature": 0.7
-  }'
-```
-
-## ⚙️ Service Configuration
-
-### 1. Configure LiteLLM Models
-
-Edit `configs/litellm/config.yaml` to match your models:
-
-```yaml
-model_list:
-  - model_name: "phi-3-mini"
-    litellm_params:
-      model: "openai/phi-3-mini"
-      api_base: "http://host.docker.internal:8080/v1"
-      api_key: "not-needed"
-      rpm: 60
-      tpm: 8000
-    model_info:
-      description: "Phi-3 Mini 4K Instruct model"
-      max_tokens: 4096
-```
-
-### 2. Verify Docker Network Access
-
-Test if Docker can access your host machine:
-
-```bash
-# Start a test container
-docker run --rm alpine/curl:latest curl -v http://host.docker.internal:8080/v1/models
-
-# If the above fails, you may need to use your actual IP address
-ip addr show | grep inet
-# Replace host.docker.internal with your actual IP in .env
-```
-
-## 🚀 First-Time Setup
-
-### 1. Create Data Directories
+### 3. Create Data Directories
 
 ```bash
 # Make scripts executable
@@ -237,7 +137,15 @@ chmod +x scripts/*.sh
 mkdir -p data/{postgres,redis,minio,grafana} logs backups
 ```
 
-### 2. Start the Platform
+## ⚙️ Service Configuration
+
+### 1. Review LiteLLM Configuration
+
+The LiteLLM configuration is minimal by default. Models will be configured through the web dashboard at http://localhost:4000 after startup.
+
+## 🚀 First-Time Setup
+
+### 1. Start the Platform
 
 ```bash
 # Full startup with image pulling and health checks
@@ -295,12 +203,12 @@ curl http://localhost:4000/health
 curl -H "Authorization: Bearer sk-litellm-master-key-2024" \
   http://localhost:4000/v1/models
 
-# Test completion
+# Test completion (after configuring models in dashboard)
 curl -X POST http://localhost:4000/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer sk-litellm-master-key-2024" \
   -d '{
-    "model": "phi-3-mini",
+    "model": "your-model-name",
     "messages": [{"role": "user", "content": "What is AI?"}],
     "max_tokens": 100
   }'
@@ -352,7 +260,7 @@ curl -X POST http://localhost:8000/general/v0/general \
    - Model: Custom
    - Base URL: `http://litellm:4000/v1`
    - API Key: `sk-litellm-master-key-2024`
-   - Model Name: `phi-3-mini`
+   - Model Name: `your-configured-model`
 4. Test the chatflow
 
 #### Run LLM Evaluations
@@ -394,23 +302,21 @@ sudo systemctl restart docker
 lsof -i :8080
 
 # Kill the process or change port in .env
-# Update LLAMA_CPP_SERVER_1 to use different port
+# Or update configuration in LiteLLM dashboard
 ```
 
-### Issue 3: LiteLLM Can't Connect to llama.cpp
+### Issue 3: LiteLLM Model Configuration Issues
 
-**Symptoms**: Connection refused errors in LiteLLM logs
+**Symptoms**: No models available or connection errors
 
 **Solution**:
 ```bash
-# Test host.docker.internal resolution
-docker run --rm alpine/curl:latest nslookup host.docker.internal
+# Check LiteLLM dashboard
+open http://localhost:4000
 
-# If fails, use your actual IP address
-ip addr show | grep "inet 192"
-
-# Update .env with actual IP
-LLAMA_CPP_SERVER_1=http://192.168.1.100:8080/v1
+# Configure models through the web interface
+# Ensure API endpoints and keys are correct
+# Test model connectivity from within the dashboard
 ```
 
 ### Issue 4: Database Connection Issues
@@ -518,7 +424,7 @@ If you encounter issues not covered here:
 
 Once everything is working:
 
-1. **Configure Models**: Add your specific models to LiteLLM
+1. **Configure Models**: Add your models through LiteLLM dashboard at http://localhost:4000
 2. **Build Agents**: Create your first AI agent in Flowise
 3. **Set Up Monitoring**: Configure Grafana dashboards
 4. **Create Workflows**: Build automation in n8n

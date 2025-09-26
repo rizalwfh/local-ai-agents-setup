@@ -72,20 +72,10 @@ cd local-ai-agents-setup
 
 # Copy and configure environment
 cp .env.example .env
-# Edit .env with your local llama.cpp server URLs
+# Review .env file settings
 ```
 
-### 2. Configure Local LLM Servers
-
-Update `.env` file with your llama.cpp server endpoints:
-
-```bash
-LLAMA_CPP_SERVER_1=http://host.docker.internal:8080/v1
-LLAMA_CPP_SERVER_2=http://host.docker.internal:8081/v1
-LLAMA_CPP_SERVER_3=http://host.docker.internal:8082/v1
-```
-
-### 3. Start the Platform
+### 2. Start the Platform
 
 ```bash
 # Full startup with health checks
@@ -109,33 +99,14 @@ LLAMA_CPP_SERVER_3=http://host.docker.internal:8082/v1
 
 ## 📖 Detailed Setup Guide
 
-### Setting Up Local LLM Servers
-
-Before starting the platform, ensure you have llama.cpp servers running:
-
-```bash
-# Example: Start llama.cpp server
-./llama-cpp-server -m models/llama-3-8b-instruct.gguf -c 4096 --host 0.0.0.0 --port 8080
-
-# For multiple models, use different ports
-./llama-cpp-server -m models/mistral-7b-instruct.gguf -c 4096 --host 0.0.0.0 --port 8081
-./llama-cpp-server -m models/code-llama-13b.gguf -c 4096 --host 0.0.0.0 --port 8082
-```
-
 ### Configuring LiteLLM Models
 
-Edit `configs/litellm/config.yaml` to match your model setup:
+Models are configured through the LiteLLM web dashboard:
 
-```yaml
-model_list:
-  - model_name: "your-model-name"
-    litellm_params:
-      model: "openai/your-model-name"
-      api_base: "http://host.docker.internal:8080/v1"
-      api_key: "not-needed"
-      rpm: 60
-      tpm: 8000
-```
+1. Start the platform: `./scripts/start.sh`
+2. Open the LiteLLM dashboard at http://localhost:4000
+3. Add your models through the web interface
+4. Configure API keys, rate limits, and other settings
 
 ## 🛠️ Usage Examples
 
@@ -147,7 +118,7 @@ curl -X POST http://localhost:4000/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer sk-litellm-master-key-2024" \
   -d '{
-    "model": "llama-3-8b-instruct",
+    "model": "your-model-name",
     "messages": [{"role": "user", "content": "Hello!"}]
   }'
 ```
@@ -333,8 +304,8 @@ AWS_SECRET_ACCESS_KEY=your-secret-key
    # Check LiteLLM logs
    docker logs ai-agents-litellm
 
-   # Test local llama.cpp connectivity
-   curl http://localhost:8080/v1/models
+   # Test model connectivity through LiteLLM
+   curl http://localhost:4000/v1/models
    ```
 
 4. **Memory Issues**

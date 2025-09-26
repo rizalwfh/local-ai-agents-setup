@@ -1,5 +1,6 @@
 # LiteLLM Configuration for AI Agents Platform
-# This configuration sets up LiteLLM to work with local llama.cpp models
+# This configuration sets up LiteLLM with minimal defaults
+# Configure your models through the LiteLLM dashboard at http://localhost:4000
 
 # General settings
 general_settings:
@@ -7,50 +8,9 @@ general_settings:
   database_url: "postgresql://ai_user:ai_secure_password_2024@postgres:5432/ai_agents"
   store_model_in_db: true
 
-# Model definitions - Configure these for your local llama.cpp setup
-model_list:
-  # Example configurations for common local models
-  - model_name: "llama-3-8b-instruct"
-    litellm_params:
-      model: "openai/local-llama-3-8b-instruct"
-      api_base: "http://host.docker.internal:8080/v1"  # Adjust to your llama.cpp server
-      api_key: "not-needed"
-      rpm: 60
-      tpm: 8000
-      custom_llm_provider: "openai"
-    model_info:
-      description: "Local Llama 3 8B Instruct model via llama.cpp"
-      input_cost_per_token: 0.0
-      output_cost_per_token: 0.0
-      max_tokens: 8192
-
-  - model_name: "mistral-7b-instruct"
-    litellm_params:
-      model: "openai/local-mistral-7b-instruct"
-      api_base: "http://host.docker.internal:8081/v1"  # Second llama.cpp instance
-      api_key: "not-needed"
-      rpm: 60
-      tpm: 8000
-      custom_llm_provider: "openai"
-    model_info:
-      description: "Local Mistral 7B Instruct model via llama.cpp"
-      input_cost_per_token: 0.0
-      output_cost_per_token: 0.0
-      max_tokens: 4096
-
-  - model_name: "code-llama-13b"
-    litellm_params:
-      model: "openai/local-code-llama-13b"
-      api_base: "http://host.docker.internal:8082/v1"  # Third llama.cpp instance
-      api_key: "not-needed"
-      rpm: 30
-      tpm: 4000
-      custom_llm_provider: "openai"
-    model_info:
-      description: "Local Code Llama 13B model via llama.cpp"
-      input_cost_per_token: 0.0
-      output_cost_per_token: 0.0
-      max_tokens: 4096
+# Model definitions - Configure your models through the LiteLLM web interface
+# Access the dashboard at http://localhost:4000 to add models
+model_list: []
 
 # Router settings with Redis for load balancing
 router_settings:
@@ -75,7 +35,7 @@ litellm_settings:
 authentication:
   default_key_generate_params:
     duration: "30d"
-    models: ["llama-3-8b-instruct", "mistral-7b-instruct", "code-llama-13b"]
+    models: []  # Models will be configured through the dashboard
     max_requests_per_minute: 100
 
 # Health check settings

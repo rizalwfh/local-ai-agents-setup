@@ -8,9 +8,7 @@ This document provides a detailed technical overview of the AI Agents Platform a
 graph TB
     subgraph "External"
         user[User]
-        llama1[llama.cpp Server 1]
-        llama2[llama.cpp Server 2]
-        llama3[llama.cpp Server 3]
+        models[External LLM APIs]
     end
 
     subgraph "Load Balancer Layer"
@@ -43,9 +41,7 @@ graph TB
     nginx --> grafana
     nginx --> minio
 
-    litellm --> llama1
-    litellm --> llama2
-    litellm --> llama3
+    litellm --> models
 
     litellm --> postgres
     litellm --> redis
@@ -90,7 +86,7 @@ upstream litellm_backend {
 - **Port**: 4000
 - **Features**:
   - Multi-model routing
-  - Load balancing across llama.cpp instances
+  - Load balancing across configured models
   - Rate limiting and quota management
   - Request/response caching
   - Metrics collection
@@ -103,9 +99,9 @@ graph LR
     router --> lb1[Load Balancer 1]
     router --> lb2[Load Balancer 2]
     router --> lb3[Load Balancer 3]
-    lb1 --> llama1[llama.cpp:8080]
-    lb2 --> llama2[llama.cpp:8081]
-    lb3 --> llama3[llama.cpp:8082]
+    lb1 --> model1[Model API 1]
+    lb2 --> model2[Model API 2]
+    lb3 --> model3[Model API 3]
 
     litellm --> cache[Redis Cache]
     litellm --> db[PostgreSQL]
@@ -282,7 +278,7 @@ sequenceDiagram
     participant L as LiteLLM
     participant R as Redis
     participant P as PostgreSQL
-    participant LL as llama.cpp
+    participant LL as LLM API
 
     C->>N: HTTP Request
     N->>L: Forward Request
