@@ -1,0 +1,23 @@
+{
+  "name": "ai-agents-promptfoo-testing",
+  "version": "1.0.0",
+  "description": "Promptfoo testing configuration for AI Agents Platform",
+  "scripts": {
+    "eval": "promptfoo eval",
+    "view": "promptfoo view",
+    "eval-and-view": "promptfoo eval && promptfoo view",
+    "benchmark": "promptfoo eval -c benchmarks/benchmark-config.yaml",
+    "safety-test": "promptfoo eval -c safety/safety-config.yaml"
+  },
+  "dependencies": {
+    "promptfoo": "latest"
+  },
+  "devDependencies": {},
+  "keywords": [
+    "llm",
+    "testing",
+    "evaluation",
+    "ai",
+    "benchmarking"
+  ]
+}

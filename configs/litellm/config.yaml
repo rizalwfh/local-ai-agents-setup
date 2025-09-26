@@ -1,0 +1,126 @@
+# LiteLLM Configuration for AI Agents Platform
+# This configuration sets up LiteLLM to work with local llama.cpp models
+
+# General settings
+general_settings:
+  master_key: "sk-litellm-master-key-2024"
+  database_url: "postgresql://ai_user:ai_secure_password_2024@postgres:5432/ai_agents"
+  store_model_in_db: true
+
+# Model definitions - Configure these for your local llama.cpp setup
+model_list:
+  # Example configurations for common local models
+  - model_name: "llama-3-8b-instruct"
+    litellm_params:
+      model: "openai/local-llama-3-8b-instruct"
+      api_base: "http://host.docker.internal:8080/v1"  # Adjust to your llama.cpp server
+      api_key: "not-needed"
+      rpm: 60
+      tpm: 8000
+      custom_llm_provider: "openai"
+    model_info:
+      description: "Local Llama 3 8B Instruct model via llama.cpp"
+      input_cost_per_token: 0.0
+      output_cost_per_token: 0.0
+      max_tokens: 8192
+
+  - model_name: "mistral-7b-instruct"
+    litellm_params:
+      model: "openai/local-mistral-7b-instruct"
+      api_base: "http://host.docker.internal:8081/v1"  # Second llama.cpp instance
+      api_key: "not-needed"
+      rpm: 60
+      tpm: 8000
+      custom_llm_provider: "openai"
+    model_info:
+      description: "Local Mistral 7B Instruct model via llama.cpp"
+      input_cost_per_token: 0.0
+      output_cost_per_token: 0.0
+      max_tokens: 4096
+
+  - model_name: "code-llama-13b"
+    litellm_params:
+      model: "openai/local-code-llama-13b"
+      api_base: "http://host.docker.internal:8082/v1"  # Third llama.cpp instance
+      api_key: "not-needed"
+      rpm: 30
+      tpm: 4000
+      custom_llm_provider: "openai"
+    model_info:
+      description: "Local Code Llama 13B model via llama.cpp"
+      input_cost_per_token: 0.0
+      output_cost_per_token: 0.0
+      max_tokens: 4096
+
+# Router settings with Redis for load balancing
+router_settings:
+  routing_strategy: "least-busy"
+  redis_host: "redis"
+  redis_port: 6379
+  redis_password: "ai_redis_password_2024"
+  redis_ssl: false
+  enable_pre_call_checks: true
+  retry_after: 10
+  timeout: 60
+
+# Logging configuration
+litellm_settings:
+  drop_params: true
+  set_verbose: true
+  json_logs: true
+  request_timeout: 600
+  telemetry: false
+
+# Authentication and security
+authentication:
+  default_key_generate_params:
+    duration: "30d"
+    models: ["llama-3-8b-instruct", "mistral-7b-instruct", "code-llama-13b"]
+    max_requests_per_minute: 100
+
+# Health check settings
+health_check:
+  healthy_endpoints: ["/health/livenessProbe"]
+  unhealthy_endpoints: []
+
+# Cost and usage tracking
+cost_tracking:
+  track_cost_per_model: true
+  track_cost_per_user: true
+  log_level: "DEBUG"
+
+# Caching settings
+caching:
+  type: "redis"
+  host: "redis"
+  port: 6379
+  password: "ai_redis_password_2024"
+  ttl: 3600  # 1 hour cache TTL
+
+# Rate limiting
+rate_limiting:
+  enabled: true
+  requests_per_minute: 100
+  requests_per_hour: 1000
+
+# Prometheus metrics
+prometheus:
+  enabled: true
+  port: 9090
+  path: "/metrics"
+
+# Success callback for monitoring
+success_callback:
+  - "langfuse"
+  - "prometheus"
+
+# Failure callback
+failure_callback:
+  - "langfuse"
+
+# Environment variables (for runtime configuration)
+environment_variables:
+  DATABASE_URL: "postgresql://ai_user:ai_secure_password_2024@postgres:5432/ai_agents"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  REDIS_PASSWORD: "ai_redis_password_2024"

@@ -1,0 +1,422 @@
+# AI Agents Platform - Git Ignore File
+# This file excludes sensitive data, runtime files, and temporary content
+
+# =====================================
+# SENSITIVE FILES - NEVER COMMIT
+# =====================================
+
+# Environment files with secrets
+.env
+.env.local
+.env.production
+.env.staging
+.env.development
+
+# API Keys and Tokens
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+secrets/
+credentials/
+auth/
+
+# Database connection strings and passwords
+database.url
+db.conf
+postgres.conf.local
+
+# =====================================
+# DATA DIRECTORIES - RUNTIME DATA
+# =====================================
+
+# Persistent data volumes
+data/
+data/postgres/
+data/redis/
+data/minio/
+data/grafana/
+data/flowise/
+data/n8n/
+
+# Log files
+logs/
+*.log
+*.log.*
+*.out
+*.err
+
+# Backup files
+backups/
+*.sql
+*.dump
+*.backup
+*.bak
+*.tar.gz
+*.zip
+
+# Temporary uploads
+uploads/
+tmp/
+temp/
+
+# =====================================
+# DOCKER & CONTAINER FILES
+# =====================================
+
+# Docker volumes (when using bind mounts)
+volumes/
+
+# Docker override files
+docker-compose.override.yml
+docker-compose.local.yml
+docker-compose.prod.yml
+docker-compose.*.yml
+!docker-compose.yml
+
+# Docker build cache
+.dockerignore.local
+
+# =====================================
+# LANGUAGE-SPECIFIC FILES
+# =====================================
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Python virtual environments
+.env/
+.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Python testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# =====================================
+# OPERATING SYSTEM FILES
+# =====================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# =====================================
+# EDITOR & IDE FILES
+# =====================================
+
+# Visual Studio Code
+.vscode/
+!.vscode/settings.json.example
+!.vscode/launch.json.example
+!.vscode/extensions.json.example
+
+# IntelliJ IDEA
+.idea/
+*.swp
+*.swo
+*~
+
+# Sublime Text
+*.tmlanguage.cache
+*.tmPreferences.cache
+*.stTheme.cache
+*.sublime-workspace
+*.sublime-project
+
+# Vim
+*.swp
+*.swo
+*.swn
+.netrwhist
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# =====================================
+# APPLICATION-SPECIFIC FILES
+# =====================================
+
+# Grafana data (runtime generated)
+configs/grafana/grafana.db
+configs/grafana/sessions/
+configs/grafana/plugins/
+
+# Flowise data (user-generated)
+configs/flowise/database.sqlite
+configs/flowise/storage/
+
+# n8n data (workflow exports are OK, but not credentials)
+configs/n8n/database.sqlite
+configs/n8n/.n8n/
+
+# Promptfoo outputs and results
+configs/promptfoo/output/
+configs/promptfoo/.promptfoo/
+configs/promptfoo/node_modules/
+
+# MinIO data
+configs/minio/.minio/
+configs/minio/data/
+
+# Redis data files
+configs/redis/*.rdb
+configs/redis/*.aof
+configs/redis/dump.rdb
+
+# PostgreSQL data files
+configs/postgres/data/
+configs/postgres/*.conf.local
+
+# LiteLLM generated files
+configs/litellm/logs/
+configs/litellm/.litellm/
+
+# Nginx logs and runtime files
+configs/nginx/logs/
+configs/nginx/access.log
+configs/nginx/error.log
+
+# =====================================
+# DEVELOPMENT & TESTING FILES
+# =====================================
+
+# Local development overrides
+docker-compose.dev.yml
+Dockerfile.dev
+.env.dev
+
+# Test files and outputs
+test-results/
+coverage/
+.nyc_output/
+
+# Benchmark results
+benchmarks/results/
+performance/
+
+# Debug files
+debug.log
+*.debug
+
+# =====================================
+# MODEL FILES & LARGE BINARIES
+# =====================================
+
+# Large model files (should be downloaded/managed separately)
+models/
+*.gguf
+*.bin
+*.safetensors
+*.onnx
+*.pt
+*.pth
+
+# Model caches
+.transformers_cache/
+.huggingface_cache/
+
+# =====================================
+# CERTIFICATES & SSL
+# =====================================
+
+# SSL certificates (except examples)
+*.crt
+*.key
+*.pem
+*.p12
+*.pfx
+ssl/
+certs/
+!configs/nginx/certs/README.md
+!configs/nginx/ssl/README.md
+
+# =====================================
+# MONITORING & METRICS
+# =====================================
+
+# Prometheus data
+prometheus/data/
+metrics/
+
+# Time-series data
+influxdb/data/
+
+# =====================================
+# CI/CD & DEPLOYMENT
+# =====================================
+
+# Terraform state
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# Ansible
+*.retry
+
+# Kubernetes secrets
+secrets.yaml
+*-secret.yaml
+
+# Helm values (environment specific)
+values.prod.yaml
+values.staging.yaml
+values.dev.yaml
+
+# =====================================
+# UTILITY & MISCELLANEOUS
+# =====================================
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.cache
+
+# Archive files (except releases)
+*.tar
+*.gz
+*.bz2
+*.xz
+*.7z
+*.dmg
+*.iso
+
+# Lock files (except package-lock.json examples)
+*.lock
+!*.lock.example
+
+# Patch files
+*.patch
+*.diff
+
+# =====================================
+# KEEP THESE IMPORTANT FILES
+# =====================================
+
+# Always include these files even if they match patterns above
+!.env.example
+!.gitkeep
+!README.md
+!*/README.md
+!SETUP_GUIDE.md
+!ARCHITECTURE.md
+!docker-compose.yml
+!configs/**/*.example
+!configs/**/*.template
+!scripts/*.sh
+!docs/
+
+# Directory structure placeholders
+!data/.gitkeep
+!logs/.gitkeep
+!backups/.gitkeep
+
+# =====================================
+# PROJECT-SPECIFIC EXCLUSIONS
+# =====================================
+
+# Custom user configurations
+config.local.yaml
+settings.local.json
+preferences.local.yml
+
+# User-specific scripts
+scripts/user/
+scripts/local/
+scripts/*.local.sh
+
+# Local documentation
+docs/local/
+notes.md
+TODO.local.md
+
+# Performance testing results
+performance-tests/results/
+load-tests/outputs/
