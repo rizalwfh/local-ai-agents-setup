@@ -146,19 +146,68 @@ show_urls() {
 check_health() {
     print_status "Checking service health..."
 
-    services=("postgres:5432" "redis:6379" "litellm:4000" "flowise:3000" "unstructured:8000" "n8n:5678" "grafana:3000" "minio:9000")
+    # Check postgres
+    if docker exec ai-agents-postgres pg_isready -U ai_user -d ai_agents >/dev/null 2>&1; then
+        print_success "postgres is healthy"
+    else
+        print_warning "postgres may not be ready yet"
+    fi
 
-    for service in "${services[@]}"; do
-        IFS=':' read -ra ADDR <<< "$service"
-        service_name=${ADDR[0]}
-        port=${ADDR[1]}
+    # Check redis
+    if docker exec ai-agents-redis redis-cli ping >/dev/null 2>&1; then
+        print_success "redis is healthy"
+    else
+        print_warning "redis may not be ready yet"
+    fi
 
-        if docker exec ai-agents-$service_name nc -z localhost $port 2>/dev/null; then
-            print_success "$service_name is healthy"
-        else
-            print_warning "$service_name may not be ready yet"
-        fi
-    done
+    # Check litellm
+    if docker exec ai-agents-litellm wget --spider --quiet http://localhost:4000/health/liveliness 2>/dev/null; then
+        print_success "litellm is healthy"
+    else
+        print_warning "litellm may not be ready yet"
+    fi
+
+    # Check flowise
+    if docker exec ai-agents-flowise curl -f http://localhost:3000/api/v1/ping >/dev/null 2>&1; then
+        print_success "flowise is healthy"
+    else
+        print_warning "flowise may not be ready yet"
+    fi
+
+    # Check unstructured
+    if docker exec ai-agents-unstructured curl -f http://localhost:8000/healthcheck >/dev/null 2>&1; then
+        print_success "unstructured is healthy"
+    else
+        print_warning "unstructured may not be ready yet"
+    fi
+
+    # Check n8n
+    if docker exec ai-agents-n8n curl -f http://localhost:5678/healthz >/dev/null 2>&1; then
+        print_success "n8n is healthy"
+    else
+        print_warning "n8n may not be ready yet"
+    fi
+
+    # Check grafana
+    if docker exec ai-agents-grafana curl --fail --silent http://localhost:3000/api/health >/dev/null 2>&1; then
+        print_success "grafana is healthy"
+    else
+        print_warning "grafana may not be ready yet"
+    fi
+
+    # Check minio
+    if docker exec ai-agents-minio curl -f http://localhost:9000/minio/health/live >/dev/null 2>&1; then
+        print_success "minio is healthy"
+    else
+        print_warning "minio may not be ready yet"
+    fi
+
+    # Check nginx
+    if docker exec ai-agents-nginx wget --spider --quiet http://localhost:80/ 2>/dev/null; then
+        print_success "nginx is healthy"
+    else
+        print_warning "nginx may not be ready yet"
+    fi
 }
 
 # Main execution

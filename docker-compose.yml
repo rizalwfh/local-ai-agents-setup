@@ -20,6 +20,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 30s
     restart: unless-stopped
 
   # Redis for caching and state management
@@ -40,6 +41,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 20s
     restart: unless-stopped
 
   # LiteLLM Gateway
@@ -47,7 +49,7 @@ services:
     image: ghcr.io/berriai/litellm:main-stable
     container_name: ai-agents-litellm
     environment:
-      - DATABASE_URL=postgresql://ai_user:ai_secure_password_2024@postgres:5432/ai_agents
+      - DATABASE_URL=postgresql://ai_user:ai_secure_password_2024@postgres:5432/litellm_db
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - STORE_MODEL_IN_DB=True
@@ -81,7 +83,7 @@ services:
       - DATABASE_TYPE=postgresdb
       - DATABASE_PORT=5432
       - DATABASE_HOST=postgres
-      - DATABASE_NAME=ai_agents
+      - DATABASE_NAME=flowise_db
       - DATABASE_USER=ai_user
       - DATABASE_PASSWORD=ai_secure_password_2024
       - SECRETKEY_PATH=/root/.flowise
@@ -106,6 +108,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 45s
     restart: unless-stopped
 
   # Unstructured API for document processing
@@ -126,6 +129,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 30s
     restart: unless-stopped
 
   # MinIO for object storage
@@ -149,6 +153,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 25s
     restart: unless-stopped
 
   # n8n for workflow automation
@@ -167,7 +172,7 @@ services:
       - DB_TYPE=postgresdb
       - DB_POSTGRESDB_HOST=postgres
       - DB_POSTGRESDB_PORT=5432
-      - DB_POSTGRESDB_DATABASE=ai_agents
+      - DB_POSTGRESDB_DATABASE=n8n_db
       - DB_POSTGRESDB_USER=ai_user
       - DB_POSTGRESDB_PASSWORD=ai_secure_password_2024
     volumes:
@@ -184,6 +189,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 40s
     restart: unless-stopped
 
   # Grafana for monitoring
@@ -196,7 +202,7 @@ services:
       - GF_INSTALL_PLUGINS=grafana-piechart-panel
       - GF_DATABASE_TYPE=postgres
       - GF_DATABASE_HOST=postgres:5432
-      - GF_DATABASE_NAME=ai_agents
+      - GF_DATABASE_NAME=grafana_db
       - GF_DATABASE_USER=ai_user
       - GF_DATABASE_PASSWORD=ai_secure_password_2024
     volumes:
@@ -211,10 +217,11 @@ services:
     networks:
       - ai-agents-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      test: ["CMD-SHELL", "curl --fail --silent --show-error http://localhost:3000/api/health || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 30s
     restart: unless-stopped
 
   # Nginx reverse proxy
@@ -224,6 +231,7 @@ services:
     volumes:
       - ./configs/nginx/nginx.conf:/etc/nginx/nginx.conf
       - ./configs/nginx/conf.d:/etc/nginx/conf.d
+      - ./configs/nginx/proxy_params:/etc/nginx/proxy_params
       - nginx_logs:/var/log/nginx
     ports:
       - "80:80"
@@ -237,10 +245,11 @@ services:
     networks:
       - ai-agents-network
     healthcheck:
-      test: ["CMD", "nginx", "-t"]
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:80/ || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 20s
     restart: unless-stopped
 
   # Promptfoo for LLM testing
