@@ -118,6 +118,8 @@ services:
     environment:
       - PORT=8000
       - UNSTRUCTURED_ALLOWED_MIMETYPES=application/pdf,text/plain,text/html,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document,message/rfc822
+      - UNSTRUCTURED_API_KEY=unstructured_api_key_2024
+      - UNSTRUCTURED_MEMORY_FREE_MINIMUM_MB=512
     volumes:
       - unstructured_data:/app/data
     ports:
